@@ -55,6 +55,23 @@ review_service.py
         └── gemini_client.py     Sends the review prompt to Gemini
 ```
 
+Authenticated requests additionally use this flow:
+
+```text
+Frontend session token
+        │
+        ▼
+auth dependency verifies the token with Supabase
+        │
+        ▼
+saved_review_service.py
+        │
+        ▼
+review_repository.py
+        ├── Supabase Storage   Stores private PDF files
+        └── Supabase Postgres  Stores review metadata and analysis
+```
+
 ### Frontend responsibilities
 
 - Collect the PDF resume and job description
@@ -66,12 +83,15 @@ review_service.py
 ### Backend responsibilities
 
 - `main.py`: Creates the FastAPI application, loads environment variables, configures CORS, and registers routes.
-- `routes/routes.py`: Handles HTTP input and output for `POST /api/review-resume`.
+- `routes/routes.py`: Handles HTTP input and output for review, history, and detail endpoints.
 - `services/review_service.py`: Coordinates PDF extraction, prompt construction, and AI review generation.
 - `services/pdf_service.py`: Extracts text from PDF bytes.
 - `clients/gemini_client.py`: Owns the Gemini client and model request.
+- `dependencies/auth.py`: Verifies Supabase access tokens.
+- `services/saved_review_service.py`: Coordinates AI analysis and saving an authenticated review.
+- `repositories/review_repository.py`: Stores and retrieves review records and private PDFs through Supabase.
 
-The current API is transitioning from returning Gemini's JSON as a string to returning a parsed structured object. The frontend temporarily supports both formats.
+Logged-out reviews are processed without persistence. Logged-in reviews save the PDF, job description, analysis, and timestamp.
 
 ## User Flow
 
@@ -98,6 +118,7 @@ The intended analysis shape is:
 
 ```json
 {
+  "jobRole": "Python Software Engineer",
   "matchScore": 82,
   "matchLevel": "Strong",
   "summary": "The resume is a strong match for the role.",
@@ -114,14 +135,80 @@ The intended analysis shape is:
 }
 ```
 
-## Local Development
+## Local Development Setup
+
+### Prerequisites
+
+- Python 3.9 or newer
+- Node.js and npm
+- A Google Gemini API key
+- A Supabase project
+
+### Install backend dependencies
+
+From the project root:
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install fastapi uvicorn python-multipart python-dotenv pypdf google-genai httpx
+```
+
+Install frontend dependencies:
+
+```bash
+cd frontend
+npm install
+```
+
+### Configure Supabase
+
+1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard).
+2. Open **SQL Editor** in the new project.
+3. Copy and run [`backend/schema.sql`](backend/schema.sql).
+4. Confirm that the following were created:
+   - `profiles` table
+   - `reviews` table
+   - Private `resumes` Storage bucket
+5. In **Authentication → Providers**, enable Email authentication.
+6. Disable email confirmation for local testing if you want users to sign in immediately.
+7. Open **Project Settings → API Keys** and copy the project URL, anon key, and service-role key.
+
+The service-role key is backend-only. Never place it in frontend code or commit it to Git.
+
+### Configure the root `.env`
+
+Create one `.env` file in the project root:
+
+```env
+GOOGLE_API_KEY=your-gemini-api-key
+
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+
+FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+
+MAX_REQUEST_BYTES=7340032
+MAX_RESUME_BYTES=5242880
+MAX_JOB_DESCRIPTION_CHARS=20000
+MAX_PDF_PAGES=20
+
+VITE_API_URL=http://localhost:8000
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+```
+
+The root `.env` is loaded by the backend and Vite. Only variables beginning with `VITE_` are exposed to the frontend. Keep `.env` out of version control.
+
+## Start the Development Servers
 
 Start the backend from the `backend` directory:
 
 ```bash
 cd backend
 source .venv/bin/activate
-python -m uvicorn main:app --reload
+uvicorn main:app --reload
 ```
 
 Start the frontend in a second terminal:
@@ -134,7 +221,17 @@ npm run dev
 
 The frontend is typically available at `http://localhost:5173` and the backend at `http://localhost:8000`.
 
-The backend requires `GOOGLE_API_KEY`. Saved reviews additionally require `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY`. Run `backend/schema.sql` in Supabase before using saved reviews.
+Supabase is hosted, so there is no separate database process to start locally. The backend connects to the Supabase project using the values in the root `.env`.
+
+## Local Testing Checklist
+
+1. Open `http://localhost:5173`.
+2. Submit a review while logged out. It should display without being saved.
+3. Click **Sign in**, create an account, and sign in.
+4. Submit another review. The button should say **Review and save**.
+5. Open **History** and confirm that the saved review shows its job role, score, and timestamp.
+6. Open the saved review and confirm that the analysis and private PDF preview load.
+7. In Supabase, verify the user under **Authentication**, the profile under `profiles`, the review under `reviews`, and the PDF under **Storage → resumes**.
 
 The frontend uses `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and optionally `VITE_API_URL`. Only the Supabase anon key belongs in frontend environment variables; never expose the service-role key. Email addresses are normalized to lowercase. Signup passwords are checked in the frontend for at least 8 characters, uppercase, lowercase, a number, and two special characters. This browser check is usability-only; configure Supabase Auth's minimum password length in the Supabase dashboard, while the full composition rule would require a Supabase Auth hook or separate server-controlled signup flow. Google OAuth is intentionally not implemented yet.
 
