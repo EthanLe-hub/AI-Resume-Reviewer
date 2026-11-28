@@ -14,7 +14,7 @@ The initial user base is:
 - Students and recent graduates learning how to improve their resumes
 - Career changers identifying missing skills or experience
 
-The MVP is intentionally designed for an individual user completing one review at a time. It does not yet include accounts, saved reviews, collaboration, or recruiter workflows.
+Anonymous reviews remain public. Signed-in users can save reviews, browse history, open details, and preview their private uploaded PDF.
 
 ## Tech Stack
 
@@ -33,6 +33,7 @@ The MVP is intentionally designed for an individual user completing one review a
 - `pypdf` for extracting text from uploaded PDF resumes
 - `python-dotenv` for environment variables
 - Google GenAI SDK with Gemini for resume analysis
+- Supabase Auth, Postgres, and private Storage for accounts and saved reviews
 
 ## Architecture
 
@@ -133,4 +134,8 @@ npm run dev
 
 The frontend is typically available at `http://localhost:5173` and the backend at `http://localhost:8000`.
 
-The backend requires a `GOOGLE_API_KEY` environment variable.
+The backend requires `GOOGLE_API_KEY`. Saved reviews additionally require `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY`. Run `backend/schema.sql` in Supabase before using saved reviews.
+
+The frontend uses `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and optionally `VITE_API_URL`. Only the Supabase anon key belongs in frontend environment variables; never expose the service-role key. Email addresses are normalized to lowercase. Signup passwords are checked in the frontend for at least 8 characters, uppercase, lowercase, a number, and two special characters. This browser check is usability-only; configure Supabase Auth's minimum password length in the Supabase dashboard, while the full composition rule would require a Supabase Auth hook or separate server-controlled signup flow. Google OAuth is intentionally not implemented yet.
+
+The backend accepts configurable `FRONTEND_ORIGINS`, `MAX_REQUEST_BYTES`, `MAX_RESUME_BYTES`, `MAX_JOB_DESCRIPTION_CHARS`, and `MAX_PDF_PAGES`. It validates the PDF signature and parses it strictly before review or storage.

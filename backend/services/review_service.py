@@ -64,11 +64,18 @@ def review_resume(pdf_bytes: bytes, job_description: str) -> str:
         - 40–59: Weak
         - 0–39: Poor
 
+      12. Extract the primary job role from the job description.
+        - Use the stated job title when available.
+        - If no title is stated, infer the role cautiously from the responsibilities.
+        - Do not invent a role unrelated to the job description.
+        - Return "Unspecified" if no role can be determined.
+
       Return only valid JSON. Do not include Markdown, comments, code fences, or explanatory text outside the JSON.
 
       Use this exact JSON structure:
 
       {{
+        "jobRole": "Python Software Engineer",
         "matchScore": 0,
         "matchLevel": "Excellent",
         "summary": "A concise explanation of the overall match.",

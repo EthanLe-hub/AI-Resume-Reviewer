@@ -10,6 +10,7 @@ export type EvidenceItem = {
 };
 
 export type ReviewAnalysis = {
+  jobRole?: string;
   matchScore: number;
   matchLevel: string;
   summary: string;
@@ -24,4 +25,13 @@ export type ReviewAnalysis = {
   strengths: EvidenceItem[];
   gaps: EvidenceItem[];
   recommendations: string[];
+};
+
+export type SavedReview = {
+  id: string;
+  created_at: string;
+  job_description: string;
+  analysis: ReviewAnalysis;
+  pdf_path?: string;
+  pdfPreviewUrl?: string;
 };

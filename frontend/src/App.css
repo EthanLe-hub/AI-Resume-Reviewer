@@ -8,6 +8,45 @@ main {
   padding: 96px 0 72px;
 }
 
+.app-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 48px; }
+.logged-out-header { justify-content: space-between; }
+.logged-out-header .brand-label { font-size: 2.2rem; }
+.logged-out-header nav > button { padding: 11px 18px; font-size: 0.98rem; }
+.app-header nav { display: flex; gap: 8px; }
+.app-header button { border-radius: 999px; padding: 8px 14px; background: #f5f5f7; color: #1d1d1f; font-size: 0.88rem; font-weight: 600; transition: background 160ms ease; }
+.app-header button:hover:not(:disabled) { background: #e8e8ed; transform: none; }
+.app-header button:active:not(:disabled) { background: #d2d2d7; }
+.brand-label { color: #1d1d1f; font-size: 1.9rem; font-weight: 600; letter-spacing: -0.02em; }
+.profile-menu { position: relative; }
+.profile-popover { position: absolute; top: calc(100% + 10px); right: 0; z-index: 10; display: grid; gap: 8px; min-width: 220px; padding: 16px; border: 1px solid #e5e5e7; border-radius: 16px; background: #fff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); }
+.profile-popover span { color: #6e6e73; font-size: .88rem; overflow-wrap: anywhere; }
+.profile-logout { margin-top: 6px; width: 100%; }
+.auth-form { position: fixed; top: 50%; left: 50%; z-index: 20; display: flex; flex-direction: column; align-items: center; width: fit-content; max-width: calc(100% - 48px); box-sizing: border-box; gap: 10px; margin: 0; padding: 18px 14px; border-radius: 18px; transform: translate(-50%, -50%); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.28), 0 20px 60px rgba(0, 0, 0, 0.16); }
+.auth-row { display: flex; align-items: center; gap: 16px; }
+.auth-fields { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.auth-submit { flex-shrink: 0; order: 2; }
+.auth-form input { width: min(100%, 320px); box-sizing: border-box; border: 1px solid #d2d2d7; border-radius: 10px; padding: 10px; font: inherit; }
+.password-field { position: relative; display: flex; align-items: center; width: min(100%, 320px); }
+.password-field input { width: 100%; min-width: 0; padding-right: 42px; }
+.password-toggle { position: absolute; right: 8px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0 !important; border-radius: 50%; background: transparent !important; color: #6e6e73 !important; }
+.password-toggle:hover:not(:disabled) { background: #e8e8ed !important; color: #1d1d1f !important; transform: none; }
+.password-toggle:active:not(:disabled) { background: #d2d2d7 !important; }
+.password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.auth-form small { width: min(100%, 320px); color: #6e6e73; text-align: center; }
+.auth-form .section-kicker { font-size: 1.15rem; letter-spacing: 0.02em; }
+.text-button { padding: 0; background: transparent; color: #1d1d1f; text-decoration: underline; text-underline-offset: 3px; }
+.auth-form .text-button { align-self: center; width: min(100%, 320px); margin-top: 2px; text-align: left; }
+.auth-form .text-button:hover:not(:disabled) { background: transparent; color: #1d1d1f; transform: none; }
+.modal-close { position: absolute; top: 10px; right: 12px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; color: #6e6e73; font-size: 0; }
+.modal-close::after { content: '×'; font-size: 1.5rem; line-height: 1; }
+.modal-close:hover:not(:disabled) { background: #e8e8ed; color: #1d1d1f; transform: none; }
+.modal-close:active:not(:disabled) { background: #d2d2d7; }
+.error-message { margin: 20px 0 0; border-radius: 14px; padding: 14px 16px; background: #fff2f2; color: #c41e3a; }
+.history { display: grid; gap: 12px; }
+.history-card { display: grid; gap: 8px; justify-items: start; width: 100%; border: 1px solid #e5e5e7; border-radius: 16px; padding: 18px; background: #fff; color: #1d1d1f; text-align: left; }
+.history-card span, .history-card small { color: #6e6e73; }
+.pdf-preview { width: 100%; min-height: 720px; margin-top: 28px; border: 1px solid #d2d2d7; border-radius: 18px; background: #fff; }
+
 h1 {
   margin: 0 auto 48px;
   color: #1d1d1f;
@@ -294,6 +333,10 @@ pre {
   form {
     padding: 22px;
     border-radius: 22px;
+  }
+
+  .auth-row {
+    flex-direction: column;
   }
 
   .score-summary,
