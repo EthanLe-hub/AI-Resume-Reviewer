@@ -37,15 +37,23 @@ main {
 .text-button { padding: 0; background: transparent; color: #1d1d1f; text-decoration: underline; text-underline-offset: 3px; }
 .auth-form .text-button { align-self: center; width: min(100%, 320px); margin-top: 2px; text-align: left; }
 .auth-form .text-button:hover:not(:disabled) { background: transparent; color: #1d1d1f; transform: none; }
+.detail-back-button { font-size: 1.5rem; line-height: 1; text-decoration: none; }
+.detail-meta { display: flex; justify-content: center; gap: 12px; margin: -28px auto 28px; color: #6e6e73; font-size: .9rem; }
+.detail-meta strong { color: #1d1d1f; }
 .modal-close { position: absolute; top: 10px; right: 12px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; color: #6e6e73; font-size: 0; }
 .modal-close::after { content: '×'; font-size: 1.5rem; line-height: 1; }
 .modal-close:hover:not(:disabled) { background: #e8e8ed; color: #1d1d1f; transform: none; }
 .modal-close:active:not(:disabled) { background: #d2d2d7; }
 .error-message { margin: 20px 0 0; border-radius: 14px; padding: 14px 16px; background: #fff2f2; color: #c41e3a; }
 .history { display: grid; gap: 12px; }
-.history-card { display: grid; gap: 8px; justify-items: start; width: 100%; border: 1px solid #e5e5e7; border-radius: 16px; padding: 18px; background: #fff; color: #1d1d1f; text-align: left; }
+.history-card { display: grid; gap: 8px; justify-items: start; width: 100%; border: 1px solid #e5e5e7; border-radius: 16px; padding: 18px; background: #f5f5f7; color: #1d1d1f; text-align: left; }
+.history-card:hover:not(:disabled) { background: #e8e8ed; color: #1d1d1f; transform: none; }
+.history-card:active:not(:disabled) { background: #d2d2d7; }
 .history-card span, .history-card small { color: #6e6e73; }
 .pdf-preview { width: 100%; min-height: 720px; margin-top: 28px; border: 1px solid #d2d2d7; border-radius: 18px; background: #fff; }
+.saved-job-description { margin-bottom: 28px; padding: 22px; border: 1px solid #e5e5e7; border-radius: 18px; background: #fff; }
+.saved-job-description h2 { margin: 0 0 12px; color: #1d1d1f; font-size: 1.1rem; }
+.saved-job-description p { margin: 0; color: #424245; font-weight: 400; line-height: 1.55; white-space: pre-wrap; }
 
 h1 {
   margin: 0 auto 48px;
