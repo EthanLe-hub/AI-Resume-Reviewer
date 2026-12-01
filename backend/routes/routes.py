@@ -6,7 +6,7 @@ import logging
 from config import MAX_JOB_DESCRIPTION_CHARS, MAX_RESUME_BYTES
 from dependencies.auth import AuthenticatedUser, get_optional_user, require_user
 from repositories.review_repository import ReviewRepository
-from services.review_service import review_resume as review_resume_service
+from services.review_service import InvalidJobDescriptionError, normalize_analysis, review_resume as review_resume_service
 from services.saved_review_service import create_saved_review
 from services.pdf_service import validate_pdf
 
@@ -31,10 +31,15 @@ async def review_resume(
                 pdf_name=resumeFile.filename or "resume.pdf", job_description=jobDescription,
             )
             return {"analysis": review["analysis"], "reviewId": review["id"]}
-        ai_analysis = review_resume_service(resume_bytes, jobDescription)
+        ai_analysis = normalize_analysis(review_resume_service(resume_bytes, jobDescription))
         return {"matchScore": ai_analysis}
     except HTTPException:
         raise
+    except InvalidJobDescriptionError:
+        raise HTTPException(status_code=400, detail="Please provide a valid job description.") from None
+    except ValueError as error:
+        logger.warning("Invalid review analysis returned: %s", error)
+        raise HTTPException(status_code=502, detail="The review service returned an invalid analysis.") from None
     except Exception:
         logger.exception("Resume review failed")
         raise HTTPException(status_code=500, detail="Unable to process the resume review.") from None

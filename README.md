@@ -135,6 +135,10 @@ The intended analysis shape is:
 }
 ```
 
+The backend recalculates `matchScore` from the six category scores rather than trusting Gemini's total. It also validates that every category score is an integer within its configured maximum and derives `matchLevel` from the calculated total.
+
+Job descriptions are treated as untrusted input. Gemini first returns an `inputValidation` result indicating whether the text is a plausible job description. The backend rejects invalid or instruction-like content with HTTP `400` before saving the review or uploading the PDF. Resume and job-description text are delimited in the prompt, and commands inside user-provided content are treated as data rather than instructions.
+
 ## Local Development Setup
 
 ### Prerequisites
@@ -152,7 +156,7 @@ From the project root:
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install fastapi uvicorn python-multipart python-dotenv pypdf google-genai httpx
+python -m pip install -r requirements.txt
 ```
 
 Install frontend dependencies:
@@ -161,6 +165,16 @@ Install frontend dependencies:
 cd frontend
 npm install
 ```
+
+Install backend test dependencies:
+
+```bash
+cd backend
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+```
+
+The backend tests mock Gemini, Supabase Auth, Supabase Storage, and PostgREST. They do not require API keys, a Supabase project, network access, or a running database.
 
 ### Configure Supabase
 
@@ -232,6 +246,14 @@ Supabase is hosted, so there is no separate database process to start locally. T
 5. Open **History** and confirm that the saved review shows its job role, score, and timestamp.
 6. Open the saved review and confirm that the analysis and private PDF preview load.
 7. In Supabase, verify the user under **Authentication**, the profile under `profiles`, the review under `reviews`, and the PDF under **Storage → resumes**.
+
+Run the backend test suite from `backend/`:
+
+```bash
+pytest
+```
+
+The configured coverage threshold is 90 percent. To run tests without the coverage threshold, use `pytest --no-cov`.
 
 The frontend uses `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and optionally `VITE_API_URL`. Only the Supabase anon key belongs in frontend environment variables; never expose the service-role key. Email addresses are normalized to lowercase. Signup passwords are checked in the frontend for at least 8 characters, uppercase, lowercase, a number, and two special characters. This browser check is usability-only; configure Supabase Auth's minimum password length in the Supabase dashboard, while the full composition rule would require a Supabase Auth hook or separate server-controlled signup flow. Google OAuth is intentionally not implemented yet.
 

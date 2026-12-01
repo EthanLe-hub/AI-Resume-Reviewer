@@ -10,6 +10,10 @@ export type EvidenceItem = {
 };
 
 export type ReviewAnalysis = {
+  inputValidation?: {
+    isJobDescription: boolean;
+    reason: string;
+  };
   jobRole?: string;
   matchScore: number;
   matchLevel: string;

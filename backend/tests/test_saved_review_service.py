@@ -13,7 +13,7 @@ class FakeRepository:
 
 @pytest.mark.asyncio
 async def test_create_saved_review_adds_missing_job_role(monkeypatch):
-    monkeypatch.setattr(saved_review_service, "review_resume", lambda *_: json.dumps({"matchScore": 70}))
+    monkeypatch.setattr(saved_review_service, "review_resume", lambda *_: json.dumps({"inputValidation": {"isJobDescription": True, "reason": "valid"}, "matchScore": 70, "categoryScores": complete_category_scores()}))
     repository = FakeRepository()
 
     result = await saved_review_service.create_saved_review(
@@ -30,7 +30,7 @@ async def test_create_saved_review_adds_missing_job_role(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_create_saved_review_preserves_job_role(monkeypatch):
-    analysis = {"jobRole": "Backend Engineer", "matchScore": 80}
+    analysis = {"inputValidation": {"isJobDescription": True, "reason": "valid"}, "jobRole": "Backend Engineer", "matchScore": 80, "categoryScores": complete_category_scores()}
     monkeypatch.setattr(saved_review_service, "review_resume", lambda *_: analysis)
     repository = FakeRepository()
 
@@ -38,4 +38,17 @@ async def test_create_saved_review_preserves_job_role(monkeypatch):
         repository, user_id="user-1", pdf_bytes=b"pdf", pdf_name="resume.pdf", job_description="Backend role"
     )
 
-    assert result["analysis"] == analysis
+    assert result["analysis"]["jobRole"] == "Backend Engineer"
+    assert result["analysis"]["matchScore"] == 80
+    assert result["analysis"]["matchLevel"] == "Strong"
+
+
+def complete_category_scores():
+    return {
+        "requiredSkills": {"score": 24},
+        "relevantWorkExperience": {"score": 24},
+        "responsibilitiesAndSeniority": {"score": 12},
+        "projects": {"score": 8},
+        "educationAndCertifications": {"score": 8},
+        "preferredSkills": {"score": 4},
+    }

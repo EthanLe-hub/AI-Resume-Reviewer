@@ -54,6 +54,8 @@ main {
 .saved-job-description { margin-bottom: 28px; padding: 22px; border: 1px solid #e5e5e7; border-radius: 18px; background: #fff; }
 .saved-job-description h2 { margin: 0 0 12px; color: #1d1d1f; font-size: 1.1rem; }
 .saved-job-description p { margin: 0; color: #424245; font-weight: 400; line-height: 1.55; white-space: pre-wrap; }
+.review-form-collapsed { display: flex; justify-content: center; margin-bottom: 28px; padding: 14px; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 22px; background: rgba(255, 255, 255, 0.82); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.06); backdrop-filter: blur(20px); }
+.review-form-collapsed button { padding: 10px 18px; }
 
 h1 {
   margin: 0 auto 48px;
