@@ -28,6 +28,9 @@ def test_review_resume_builds_prompt_and_calls_gemini(monkeypatch):
 
     assert result.startswith('{"jobRole"')
     assert "Extract the primary job role" in captured["prompt"]
+    assert "Only use resume content that is relevant" in captured["prompt"]
+    assert "<JOB_DESCRIPTION>" in captured["prompt"]
+    assert "<RESUME_TEXT>" in captured["prompt"]
     assert "Python developer with FastAPI experience" in captured["prompt"]
     assert "Python Software Engineer" in captured["prompt"]
 

@@ -139,6 +139,8 @@ The backend recalculates `matchScore` from the six category scores rather than t
 
 Job descriptions are treated as untrusted input. Gemini first returns an `inputValidation` result indicating whether the text is a plausible job description. The backend rejects invalid or instruction-like content with HTTP `400` before saving the review or uploading the PDF. Resume and job-description text are delimited in the prompt, and commands inside user-provided content are treated as data rather than instructions.
 
+The review prompt evaluates only resume evidence connected to stated job requirements and records the relevance of strengths and gaps.
+
 ## Local Development Setup
 
 ### Prerequisites
@@ -206,7 +208,7 @@ FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 MAX_REQUEST_BYTES=7340032
 MAX_RESUME_BYTES=5242880
 MAX_JOB_DESCRIPTION_CHARS=20000
-MAX_PDF_PAGES=20
+MAX_PDF_PAGES=3
 
 VITE_API_URL=http://localhost:8000
 VITE_SUPABASE_URL=https://your-project.supabase.co

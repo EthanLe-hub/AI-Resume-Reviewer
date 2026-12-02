@@ -11,7 +11,7 @@ def env_int(name: str, default: int) -> int:
 MAX_REQUEST_BYTES = env_int("MAX_REQUEST_BYTES", 7 * 1024 * 1024)
 MAX_RESUME_BYTES = env_int("MAX_RESUME_BYTES", 5 * 1024 * 1024)
 MAX_JOB_DESCRIPTION_CHARS = env_int("MAX_JOB_DESCRIPTION_CHARS", 20_000)
-MAX_PDF_PAGES = env_int("MAX_PDF_PAGES", 20)
+MAX_PDF_PAGES = env_int("MAX_PDF_PAGES", 3)
     
 
 def require_supabase_config() -> tuple[str, str]:

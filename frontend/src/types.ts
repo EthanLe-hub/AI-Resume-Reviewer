@@ -7,6 +7,7 @@ export type CategoryScore = {
 export type EvidenceItem = {
   requirement: string;
   evidence: string;
+  relevance?: string;
 };
 
 export type ReviewAnalysis = {
